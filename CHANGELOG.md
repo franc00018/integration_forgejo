@@ -6,6 +6,19 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 
+## 1.1.1 – 2026-07-11
+
+### Fixed
+
+- Fixed dashboard widget crashing at mount when `OCA.Theming.color` is undefined
+- Fixed dashboard widget spinner spinning indefinitely on non-401/400 API errors
+- Fixed race condition in `launchLoop()` between concurrent `fetchNotifications` and `fetchRepos` calls
+- Fixed unhandled PHP exceptions in `ForgejoAPIService::request()` causing silent HTTP 500 responses
+
+### Changed
+
+- Dashboard widget now shows open issues assigned to you and pull requests awaiting review (todos) instead of raw notifications and repo list
+
 ## 1.1.0 – 2026-07-11
 
 ### Changed

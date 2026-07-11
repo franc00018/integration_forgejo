@@ -20,5 +20,6 @@ return [
 
 		['name' => 'forgejoAPI#getRepos', 'url' => '/user/repos', 'verb' => 'GET'],
 		['name' => 'forgejoAPI#getNotifications', 'url' => '/notifications', 'verb' => 'GET'],
+		['name' => 'forgejoAPI#getTodos', 'url' => '/todos', 'verb' => 'GET'],
 	]
 ];

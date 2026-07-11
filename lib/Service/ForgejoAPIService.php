@@ -204,6 +204,59 @@ class ForgejoAPIService {
 		return $result;
 	}
 
+	public function getTodos(string $userId): array {
+		$issues = $this->request($userId, 'repos/issues/search', [
+			'state' => 'open',
+			'assigned' => 'true',
+			'type' => 'issues',
+			'limit' => 20,
+		]);
+
+		if (isset($issues['error'])) {
+			return $issues;
+		}
+
+		if (!is_array($issues)) {
+			$issues = [];
+		}
+
+		$assignedPulls = $this->request($userId, 'repos/issues/search', [
+			'state' => 'open',
+			'assigned' => 'true',
+			'type' => 'pulls',
+			'limit' => 20,
+		]);
+
+		if (isset($assignedPulls['error']) || !is_array($assignedPulls)) {
+			$assignedPulls = [];
+		}
+
+		$reviewPulls = $this->request($userId, 'repos/issues/search', [
+			'state' => 'open',
+			'review_requested' => 'true',
+			'type' => 'pulls',
+			'limit' => 20,
+		]);
+
+		if (isset($reviewPulls['error']) || !is_array($reviewPulls)) {
+			$reviewPulls = [];
+		}
+
+		$all = array_merge($issues, $assignedPulls);
+		$seen = [];
+		foreach ($all as $item) {
+			$seen[$item['id']] = true;
+		}
+		foreach ($reviewPulls as $pr) {
+			if (!isset($seen[$pr['id']])) {
+				$all[] = $pr;
+				$seen[$pr['id']] = true;
+			}
+		}
+
+		return array_values($all);
+	}
+
 	/**
 	 * @param string|null $userId
 	 * @param string $endPoint
@@ -277,6 +330,9 @@ class ForgejoAPIService {
 			return ['error' => 'Authentication failed'];
 		} catch (ConnectException $e) {
 			$this->logger->warning('Forgejo API error : '.$e->getMessage(), ['app' => Application::APP_ID]);
+			return ['error' => $e->getMessage()];
+		} catch (\Exception $e) {
+			$this->logger->error('Forgejo API unexpected error : '.$e->getMessage(), ['app' => Application::APP_ID]);
 			return ['error' => $e->getMessage()];
 		}
 	}

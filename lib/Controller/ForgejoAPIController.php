@@ -87,4 +87,25 @@ class ForgejoAPIController extends Controller
 		}
 		return $response;
 	}
+
+	/**
+	 * get open issues (todos)
+	 * @NoAdminRequired
+	 *
+	 * @return DataResponse
+	 * @throws \Exception
+	 */
+	public function getTodos(): DataResponse
+	{
+		if ($this->accessToken === '') {
+			return new DataResponse('', 400);
+		}
+		$result = $this->forgejoAPIService->getTodos($this->userId);
+		if (!isset($result['error'])) {
+			$response = new DataResponse($result);
+		} else {
+			$response = new DataResponse($result, 401);
+		}
+		return $response;
+	}
 }
