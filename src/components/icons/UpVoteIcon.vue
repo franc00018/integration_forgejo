@@ -26,20 +26,21 @@
 
 <script>
 export default {
-	name: 'UpVoteIcon',
-	props: {
-		title: {
-			type: String,
-			default: '',
-		},
-		fillColor: {
-			type: String,
-			default: 'currentColor',
-		},
-		size: {
-			type: Number,
-			default: 24,
-		},
-	},
+    name: 'UpVoteIcon',
+    emits: ['click'],
+    props: {
+        title: {
+            type: String,
+            default: '',
+        },
+        fillColor: {
+            type: String,
+            default: 'currentColor',
+        },
+        size: {
+            type: Number,
+            default: 24,
+        },
+    },
 }
 </script>

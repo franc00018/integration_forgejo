@@ -1,16 +1,3 @@
-<!--
- - @copyright hugo.duret@cea.fr 2024
- -
- - Use of this source code is governed by an MIT-style
- - license that can be found in the LICENSE file or at
- - https://opensource.org/licenses/MIT.
- -  
- - Contributors:
- -  @author Hugo Duret  hugo.duret@cea.fr - Initial implementation
- -
- -/
-  -->
-
 <template>
   <div class="forgejo-reference">
     <div v-if="isError">
@@ -223,7 +210,7 @@
               v-tooltip.top="{ content: shortComment ? t('integration_forgejo', 'Click to expand comment') : undefined }"
               :text="richObject.forgejo_comment.body"
               :use-markdown="true"
-              @click.native="shortComment = !shortComment"
+              @click="shortComment = !shortComment"
             />
           </div>
         </span>
@@ -247,13 +234,32 @@ import ClosedMergeRequestIcon from '../components/icons/ClosedMergeRequestIcon.v
 import MergedMergeRequestIcon from '../components/icons/MergedMergeRequestIcon.vue'
 
 import { generateUrl } from '@nextcloud/router'
-import moment from '@nextcloud/moment'
 
-import { NcRichText } from '@nextcloud/vue/dist/Components/NcRichText.js'
-import NcAvatar from '@nextcloud/vue/dist/Components/NcAvatar.js'
-import Tooltip from '@nextcloud/vue/dist/Directives/Tooltip.js'
-import Vue from 'vue'
-Vue.directive('tooltip', Tooltip)
+import NcRichText from '@nextcloud/vue/components/NcRichText'
+import NcAvatar from '@nextcloud/vue/components/NcAvatar'
+
+function formatDate(dateString) {
+	if (!dateString) return ''
+	const d = new Date(dateString)
+	return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
+function relativeDate(dateString) {
+	if (!dateString) return ''
+	const now = new Date()
+	const d = new Date(dateString)
+	const diffMs = now.getTime() - d.getTime()
+	const diffSec = Math.floor(diffMs / 1000)
+	const diffMin = Math.floor(diffSec / 60)
+	const diffHour = Math.floor(diffMin / 60)
+	const diffDay = Math.floor(diffHour / 24)
+
+	if (diffSec < 60) return t('integration_forgejo', 'just now')
+	if (diffMin < 60) return t('integration_forgejo', '{minutes} minutes ago', { minutes: diffMin })
+	if (diffHour < 24) return t('integration_forgejo', '{hours} hours ago', { hours: diffHour })
+	if (diffDay < 7) return t('integration_forgejo', '{days} days ago', { days: diffDay })
+	return formatDate(dateString)
+}
 
 export default {
 	name: 'ReferenceForgejoWidget',
@@ -265,7 +271,6 @@ export default {
 		ForgejoIcon,
 		MilestoneIcon,
 		MergeRequestIcon,
-		// CommentReactions,
 		NcAvatar,
 		CommentIcon,
 		OpenInNewIcon,
@@ -376,28 +381,28 @@ export default {
 			return this.richObject.reviewers?.length > 0 ? ' • ' + t('integration_forgejo', 'Review requested') : ''
 		},
 		createdAtFormatted() {
-			return moment(this.richObject.created_at).format('LLL')
+			return formatDate(this.richObject.created_at)
 		},
 		closedAtFormatted() {
-			return moment(this.richObject.closed_at).format('LLL')
+			return formatDate(this.richObject.closed_at)
 		},
 		updatedAtFormatted() {
-			return moment(this.richObject.updated_at).format('LLL')
+			return formatDate(this.richObject.updated_at)
 		},
 		createdAtText() {
-			return t('integration_forgejo', 'created {relativeDate}', { relativeDate: moment(this.richObject.created_at).fromNow() })
+			return t('integration_forgejo', 'created {relativeDate}', { relativeDate: relativeDate(this.richObject.created_at) })
 		},
 		closedAtText() {
-			return t('integration_forgejo', 'closed {relativeDate}', { relativeDate: moment(this.richObject.closed_at).fromNow() })
+			return t('integration_forgejo', 'closed {relativeDate}', { relativeDate: relativeDate(this.richObject.closed_at) })
 		},
 		updatedAtText() {
-			return t('integration_forgejo', 'updated {relativeDate}', { relativeDate: moment(this.richObject.updated_at).fromNow() })
+			return t('integration_forgejo', 'updated {relativeDate}', { relativeDate: relativeDate(this.richObject.updated_at) })
 		},
 		commentUpdatedAtText() {
-			return moment(this.richObject.forgejo_comment.updated_at).fromNow()
+			return relativeDate(this.richObject.forgejo_comment.updated_at)
 		},
 		commentUpdatedAtTooltip() {
-			return moment(this.richObject.forgejo_comment.updated_at).format('LLL')
+			return formatDate(this.richObject.forgejo_comment.updated_at)
 		},
 		commentAuthorAvatarUrl() {
 			const userId = this.richObject.forgejo_comment?.author?.id ?? ''
@@ -613,21 +618,20 @@ export default {
 		align-items: center;
 		height: 20px;
 		margin-right: 4px;
-		// border: 1px solid var(--color-border-dark);
 		padding: 0 7px;
 		border-radius: var(--border-radius-pill);
 		font-size: 12px;
 	}
 
 	.milestone,
-	::v-deep .author-link,
+	:deep(.author-link),
 	.slug-link {
 		color: inherit !important;
 	}
 
 	.date-with-tooltip,
 	.milestone,
-	::v-deep .author-link,
+	:deep(.author-link),
 	.author-link:hover .comment-author-display-name,
 	.slug-link,
 	.issue-pr-link {

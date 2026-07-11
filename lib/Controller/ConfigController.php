@@ -215,14 +215,16 @@ class ConfigController extends Controller
 	private function storeUserInfo(): array
 	{
 		$info = $this->forgejoAPIService->request($this->userId, 'user');
-		if (isset($info['username']) && isset($info['id'])) {
+		$username = $info['username'] ?? $info['login'] ?? null;
+		$displayName = $info['name'] ?? $info['full_name'] ?? null;
+		if ($username !== null && isset($info['id'])) {
 			$this->config->setUserValue($this->userId, Application::APP_ID, 'user_id', $info['id']);
-			$this->config->setUserValue($this->userId, Application::APP_ID, 'user_name', $info['username']);
-			$this->config->setUserValue($this->userId, Application::APP_ID, 'user_displayname', $info['name']);
+			$this->config->setUserValue($this->userId, Application::APP_ID, 'user_name', $username);
+			$this->config->setUserValue($this->userId, Application::APP_ID, 'user_displayname', $displayName);
 			return [
-				'username' => $info['username'],
+				'username' => $username,
 				'userid' => $info['id'],
-				'userdisplayname' => $info['name'],
+				'userdisplayname' => $displayName,
 			];
 		} else {
 			$this->config->setUserValue($this->userId, Application::APP_ID, 'user_id', '');

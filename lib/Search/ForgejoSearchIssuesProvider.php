@@ -78,7 +78,7 @@ class ForgejoSearchIssuesProvider implements IProvider
 		}
 
 		$limit = $query->getLimit();
-		$term = $query->getTerm();
+		$term = $query->getTerm() ?? '';
 		$offset = $query->getCursor();
 		$offset = $offset ? intval($offset) : 0;
 
@@ -99,7 +99,7 @@ class ForgejoSearchIssuesProvider implements IProvider
 		$url = $this->config->getUserValue($user->getUID(), Application::APP_ID, 'url', $adminOauthUrl) ?: $adminOauthUrl;
 
 		$issues = $this->service->searchIssues($user->getUID(), $term, $offset, $limit);
-		if (isset($searchResult['error'])) {
+		if (isset($issues['error'])) {
 			return SearchResult::paginated($this->getName(), [], 0);
 		}
 

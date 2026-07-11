@@ -80,20 +80,20 @@
            id="forgejo-search-block"
       >
         <NcCheckboxRadioSwitch
-          :checked="state.search_enabled"
-          @update:checked="onCheckboxChanged($event, 'search_enabled')"
+          :model-value="state.search_enabled"
+          @update:model-value="onCheckboxChanged($event, 'search_enabled')"
         >
           {{ t('integration_forgejo', 'Enable searching for repositories') }}
         </NcCheckboxRadioSwitch>
         <NcCheckboxRadioSwitch
-          :checked="state.search_issues_enabled"
-          @update:checked="onCheckboxChanged($event, 'search_issues_enabled')"
+          :model-value="state.search_issues_enabled"
+          @update:model-value="onCheckboxChanged($event, 'search_issues_enabled')"
         >
           {{ t('integration_forgejo', 'Enable searching for issues') }}
         </NcCheckboxRadioSwitch>
         <NcCheckboxRadioSwitch
-          :checked="state.search_mrs_enabled"
-          @update:checked="onCheckboxChanged($event, 'search_mrs_enabled')"
+          :model-value="state.search_mrs_enabled"
+          @update:model-value="onCheckboxChanged($event, 'search_mrs_enabled')"
         >
           {{ t('integration_forgejo', 'Enable searching for merge requests') }}
         </NcCheckboxRadioSwitch>
@@ -108,14 +108,14 @@
         </p>
       </div>
       <NcCheckboxRadioSwitch
-        :checked="state.navigation_enabled"
-        @update:checked="onCheckboxChanged($event, 'navigation_enabled')"
+        :model-value="state.navigation_enabled"
+        @update:model-value="onCheckboxChanged($event, 'navigation_enabled')"
       >
         {{ t('integration_forgejo', 'Enable navigation link') }}
       </NcCheckboxRadioSwitch>
       <NcCheckboxRadioSwitch
-        :checked="state.link_preview_enabled"
-        @update:checked="onCheckboxChanged($event, 'link_preview_enabled')"
+        :model-value="state.link_preview_enabled"
+        @update:model-value="onCheckboxChanged($event, 'link_preview_enabled')"
       >
         {{ t('integration_forgejo', 'Enable Forgejo link previews') }}
       </NcCheckboxRadioSwitch>
@@ -139,8 +139,8 @@ import axios from '@nextcloud/axios'
 import { delay, oauthConnect } from '../utils.js'
 import { showSuccess, showError } from '@nextcloud/dialogs'
 
-import NcButton from '@nextcloud/vue/dist/Components/NcButton.js'
-import NcCheckboxRadioSwitch from '@nextcloud/vue/dist/Components/NcCheckboxRadioSwitch.js'
+import NcButton from '@nextcloud/vue/components/NcButton'
+import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 
 export default {
 	name: 'PersonalSettings',

@@ -78,7 +78,7 @@ class ForgejoSearchReposProvider implements IProvider
 		}
 
 		$limit = $query->getLimit();
-		$term = $query->getTerm();
+		$term = $query->getTerm() ?? '';
 		$offset = $query->getCursor();
 		$offset = $offset ? intval($offset) : 0;
 

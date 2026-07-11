@@ -1,9 +1,9 @@
 <template>
-  <DashboardWidget :items="items"
-                   :show-more-url="showMoreUrl"
-                   :show-more-text="title"
-                   :loading="state === 'loading'"
-                   :item-menu="itemMenu"
+  <NcDashboardWidget :items="items"
+                     :show-more-url="showMoreUrl"
+                     :show-more-label="title"
+                     :loading="state === 'loading'"
+                     :item-menu="itemMenu"
   >
     <template #empty-content>
       <NcEmptyContent v-if="emptyContentMessage"
@@ -38,7 +38,7 @@
         </template>
       </NcEmptyContent>
     </template>
-  </DashboardWidget>
+  </NcDashboardWidget>
 </template>
 
 <script>
@@ -50,21 +50,31 @@ import ForgejoIcon from '../components/icons/ForgejoIcon.vue'
 
 import axios from '@nextcloud/axios'
 import { generateUrl, imagePath } from '@nextcloud/router'
-import { DashboardWidget } from '@nextcloud/vue-dashboard'
 import { showError } from '@nextcloud/dialogs'
 import { loadState } from '@nextcloud/initial-state'
-import moment from '@nextcloud/moment'
 
-import NcEmptyContent from '@nextcloud/vue/dist/Components/NcEmptyContent.js'
-import NcButton from '@nextcloud/vue/dist/Components/NcButton.js'
+import NcDashboardWidget from '@nextcloud/vue/components/NcDashboardWidget'
+import NcEmptyContent from '@nextcloud/vue/components/NcEmptyContent'
+import NcButton from '@nextcloud/vue/components/NcButton'
 
 import { oauthConnect, oauthConnectConfirmDialog } from '../utils.js'
+
+function formatDate(dateString) {
+	if (!dateString) return ''
+	const d = new Date(dateString)
+	return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+}
+
+function isBefore(dateString, referenceDateString) {
+	if (!dateString || !referenceDateString) return false
+	return new Date(dateString).getTime() < new Date(referenceDateString).getTime()
+}
 
 export default {
 	name: 'Dashboard',
 
 	components: {
-		DashboardWidget,
+		NcDashboardWidget,
 		NcEmptyContent,
 		NcButton,
 		LoginVariantIcon,
@@ -132,8 +142,8 @@ export default {
 			const nbNotif = this.notifications.length
 			return (nbNotif > 0) ? this.notifications[0].updated_at : null
 		},
-		lastMoment() {
-			return moment(this.lastDate)
+		lastTimestamp() {
+			return this.lastDate ? new Date(this.lastDate).getTime() : 0
 		},
 		emptyContentMessage() {
 			if (this.state === 'no-token') {
@@ -225,16 +235,14 @@ export default {
 					showError(t('integration_forgejo', 'Failed to get Forgejo notifications'))
 					this.state = 'error'
 				} else {
-					// there was an error in notif processing
 					console.debug(error)
 				}
 			})
 		},
 		processNotifications(newNotifications) {
 			if (this.lastDate) {
-				// just add those which are more recent than our most recent one
 				let i = 0
-				while (i < newNotifications.length && this.lastMoment.isBefore(newNotifications[i].updated_at)) {
+				while (i < newNotifications.length && isBefore(this.lastDate, newNotifications[i].updated_at)) {
 					i++
 				}
 				if (i > 0) {
@@ -242,7 +250,6 @@ export default {
 					this.notifications = toAdd.concat(this.notifications)
 				}
 			} else {
-				// first time we don't check the date
 				this.notifications = this.filter(newNotifications)
 			}
 		},
@@ -255,10 +262,9 @@ export default {
 				if (error.response && error.response.status === 400) {
 					this.state = 'no-token'
 				} else if (error.response && error.response.status === 401) {
-					showError(t('integration_forgejo', 'Failed to get Forgejo repos')) // TODO: create label
+					showError(t('integration_forgejo', 'Failed to get Forgejo repos'))
 					this.state = 'error'
 				} else {
-					// there was an error in notif processing
 					console.debug(error)
 				}
 			})
@@ -349,14 +355,14 @@ export default {
 			return ''
 		},
 		getFormattedDate(n) {
-			return moment(n.updated_at).format('LLL')
+			return formatDate(n.updated_at)
 		},
 	},
 }
 </script>
 
 <style scoped lang="scss">
-::v-deep .connect-button {
+:deep(.connect-button) {
 	margin-top: 10px;
 }
 </style>

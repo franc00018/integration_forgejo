@@ -1,6 +1,6 @@
 import { generateUrl } from '@nextcloud/router'
 import axios from '@nextcloud/axios'
-import { showError } from '@nextcloud/dialogs'
+import { showError, showConfirmation } from '@nextcloud/dialogs'
 
 let mytimer = 0
 export function delay(callback, ms) {
@@ -18,7 +18,7 @@ export function oauthConnect(forgejoUrl, clientId, oauthOrigin, usePopup = false
 	const redirectUri = window.location.protocol + '//' + window.location.host + generateUrl('/apps/integration_forgejo/oauth-redirect')
 
 	const oauthState = Math.random().toString(36).substring(3)
-	const requestUrl = forgejoUrl + '/oauth/authorize'
+	const requestUrl = forgejoUrl + '/login/oauth/authorize'
 		+ '?client_id=' + encodeURIComponent(clientId)
 		+ '&redirect_uri=' + encodeURIComponent(redirectUri)
 		+ '&response_type=code'
@@ -59,36 +59,13 @@ export function oauthConnect(forgejoUrl, clientId, oauthOrigin, usePopup = false
 }
 
 export function oauthConnectConfirmDialog(forgejoUrl) {
-	return new Promise((resolve, reject) => {
-		const settingsLink = generateUrl('/settings/user/connected-accounts')
-		const linkText = t('integration_forgejo', 'Connected accounts')
-		const settingsHtmlLink = `<a href="${settingsLink}" class="external">${linkText}</a>`
-		OC.dialogs.message(
-			t('integration_forgejo', 'You need to connect before using the Forgejo integration.')
-			+ '<br><br>'
-			+ t('integration_forgejo', 'Do you want to connect to {forgejoUrl}?', { forgejoUrl })
-			+ '<br><br>'
-			+ t(
-				'integration_forgejo',
-				'You can choose another Forgejo server in the {settingsHtmlLink} section of your personal settings.',
-				{ settingsHtmlLink },
-				null,
-				{ escape: false }
-			),
-			t('integration_forgejo', 'Connect to Forgejo'),
-			'none',
-			{
-				type: OC.dialogs.YES_NO_BUTTONS,
-				confirm: t('integration_forgejo', 'Connect'),
-				confirmClasses: 'success',
-				cancel: t('integration_forgejo', 'Cancel'),
-			},
-			(result) => {
-				resolve(result)
-			},
-			true,
-			true,
-		)
+	return showConfirmation({
+		title: t('integration_forgejo', 'Connect to Forgejo'),
+		text: t('integration_forgejo', 'You need to connect before using the Forgejo integration.')
+			+ '\n\n'
+			+ t('integration_forgejo', 'Do you want to connect to {forgejoUrl}?', { forgejoUrl }),
+		labelConfirm: t('integration_forgejo', 'Connect'),
+		labelReject: t('integration_forgejo', 'Cancel'),
 	})
 }
 

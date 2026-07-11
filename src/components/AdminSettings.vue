@@ -72,14 +72,14 @@
         >
       </div>
       <NcCheckboxRadioSwitch
-        :checked="state.use_popup"
-        @update:checked="onCheckboxChanged($event, 'use_popup')"
+        :model-value="state.use_popup"
+        @update:model-value="onCheckboxChanged($event, 'use_popup')"
       >
         {{ t('integration_forgejo', 'Use a popup to authenticate') }}
       </NcCheckboxRadioSwitch>
       <NcCheckboxRadioSwitch
-        :checked="state.link_preview_enabled"
-        @update:checked="onCheckboxChanged($event, 'link_preview_enabled')"
+        :model-value="state.link_preview_enabled"
+        @update:model-value="onCheckboxChanged($event, 'link_preview_enabled')"
       >
         {{ t('integration_forgejo', 'Enable Forgejo link previews') }}
       </NcCheckboxRadioSwitch>
@@ -100,7 +100,7 @@ import axios from '@nextcloud/axios'
 import { delay } from '../utils.js'
 import { showSuccess, showError } from '@nextcloud/dialogs'
 
-import NcCheckboxRadioSwitch from '@nextcloud/vue/dist/Components/NcCheckboxRadioSwitch.js'
+import NcCheckboxRadioSwitch from '@nextcloud/vue/components/NcCheckboxRadioSwitch'
 
 export default {
 	name: 'AdminSettings',

@@ -364,9 +364,9 @@ class ForgejoAPIService {
 		$accessToken = $this->config->getUserValue($userId, Application::APP_ID, 'token');
 		$clientId = $this->config->getAppValue(Application::APP_ID, 'client_id');
 		$clientSecret = $this->config->getAppValue(Application::APP_ID, 'client_secret');
-		$endPoint = 'oauth/revoke';
+		$endPoint = '/login/oauth/revoke';
 		try {
-			$url = $forgejoUrl . '/' . $endPoint;
+			$url = $forgejoUrl . $endPoint;
 			$options = [
 				'headers' => [
 					'User-Agent' => 'Nextcloud Forgejo integration',
@@ -401,7 +401,7 @@ class ForgejoAPIService {
 	 */
 	public function requestOAuthAccessToken(string $url, array $params = [], string $method = 'GET'): array {
 		try {
-			$url = $url . '/oauth/token';
+			$url = $url . '/login/oauth/access_token';
 			$options = [
 				'headers' => [
 					'User-Agent'  => 'Nextcloud Forgejo integration',
